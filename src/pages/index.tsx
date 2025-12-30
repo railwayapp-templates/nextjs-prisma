@@ -1,95 +1,81 @@
-import { NextPage } from "next";
-import Head from "next/head";
-import { useMemo, useState } from "react";
-import { createTodo, deleteTodo, toggleTodo, useTodos } from "../api";
-import styles from "../styles/Home.module.css";
-import { Todo } from "../types";
+import React, { useEffect, useState } from 'react';
+import Head from 'next/head';
 
-export const TodoList: React.FC = () => {
-  const { data: todos, error } = useTodos();
+export default function GalerieFineArt() {
+  const [photos, setPhotos] = useState([]);
 
-  if (error != null) return <div>Error loading todos...</div>;
-  if (todos == null) return <div>Loading...</div>;
-
-  if (todos.length === 0) {
-    return <div className={styles.emptyState}>Try adding a todo ☝️️</div>;
-  }
-
-  return (
-    <ul className={styles.todoList}>
-      {todos.map(todo => (
-        <TodoItem todo={todo} />
-      ))}
-    </ul>
-  );
-};
-
-const TodoItem: React.FC<{ todo: Todo }> = ({ todo }) => (
-  <li className={styles.todo}>
-    <label
-      className={`${styles.label} ${todo.completed ? styles.checked : ""}`}
-    >
-      <input
-        type="checkbox"
-        checked={todo.completed}
-        className={`${styles.checkbox}`}
-        onChange={() => toggleTodo(todo)}
-      />
-      {todo.text}
-    </label>
-
-    <button className={styles.deleteButton} onClick={() => deleteTodo(todo.id)}>
-      ✕
-    </button>
-  </li>
-);
-
-const AddTodoInput = () => {
-  const [text, setText] = useState("");
+  useEffect(() => {
+    // Connexion directe à ton Strapi Railway
+    fetch('https://strapi-production-3927.up.railway.app/api/upload/files')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) setPhotos(data);
+      })
+      .catch(err => console.error("Erreur Maestro :", err));
+  }, []);
 
   return (
-    <form
-      onSubmit={async e => {
-        e.preventDefault();
-        createTodo(text);
-        setText("");
-      }}
-      className={styles.addTodo}
-    >
-      <input
-        className={styles.input}
-        placeholder="Buy some milk"
-        value={text}
-        onChange={e => setText(e.target.value)}
-      />
-      <button className={styles.addButton}>Add</button>
-    </form>
-  );
-};
-
-const Home: NextPage = () => {
-  return (
-    <div className={styles.container}>
+    <div style={{ backgroundColor: '#050505', color: '#fff', minHeight: '100vh', padding: '60px 20px', fontFamily: 'serif' }}>
       <Head>
-        <title>Railway NextJS Prisma</title>
-        <link rel="icon" href="/favicon.ico" />
+        <title>Fine Art Photography | Maestro Gallery</title>
       </Head>
 
-      <header className={styles.header}>
-        <h1 className={styles.title}>Todos</h1>
-        <h2 className={styles.desc}>
-          NextJS app connected to Postgres using Prisma and hosted on{" "}
-          <a href="https://railway.app">Railway</a>
-        </h2>
+      <header style={{ textAlign: 'center', marginBottom: '100px' }}>
+        <h1 style={{ fontSize: '3.5rem', letterSpacing: '8px', textTransform: 'uppercase', fontWeight: '300' }}>
+          Fine Art Gallery
+        </h1>
+        <div style={{ width: '60px', height: '1px', background: '#fff', margin: '20px auto', opacity: 0.5 }}></div>
+        <p style={{ fontStyle: 'italic', opacity: 0.6, fontSize: '1.2rem' }}>L'excellence visuelle capturée.</p>
       </header>
 
-      <main className={styles.main}>
-        <AddTodoInput />
-
-        <TodoList />
+      <main style={{ 
+        display: 'grid', 
+        gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', 
+        gap: '40px',
+        maxWidth: '1400px',
+        margin: '0 auto' 
+      }}>
+        {photos.map(photo => (
+          <div key={photo.id} style={{ marginBottom: '40px', group: 'hover' }}>
+            <div style={{ overflow: 'hidden', backgroundColor: '#111', transition: 'all 0.8s ease' }}>
+              <img 
+                src={`https://strapi-production-3927.up.railway.app${photo.url}`} 
+                alt={photo.name}
+                style={{ 
+                  width: '100%', 
+                  height: 'auto', 
+                  display: 'block', 
+                  filter: 'grayscale(20%)',
+                  transition: 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)' 
+                }}
+                onMouseOver={e => {
+                  e.currentTarget.style.transform = 'scale(1.03)';
+                  e.currentTarget.style.filter = 'grayscale(0%)';
+                }}
+                onMouseOut={e => {
+                  e.currentTarget.style.transform = 'scale(1)';
+                  e.currentTarget.style.filter = 'grayscale(20%)';
+                }}
+              />
+            </div>
+            <h3 style={{ 
+              marginTop: '20px', 
+              fontSize: '1rem', 
+              letterSpacing: '3px', 
+              textTransform: 'uppercase', 
+              textAlign: 'center',
+              fontWeight: '400',
+              opacity: 0.8
+            }}>
+              {photo.name.split('.')[0].replace(/-/g, ' ')}
+            </h3>
+          </div>
+        ))}
       </main>
+
+      <footer style={{ textAlign: 'center', marginTop: '100px', opacity: 0.3, fontSize: '0.8rem', letterSpacing: '2px' }}>
+        © 2025 FINE ART PHOTOGRAPHY SITE ULTIME
+      </footer>
     </div>
   );
-};
-
-export default Home;
+}
